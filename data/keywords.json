@@ -1,0 +1,42 @@
+{
+  "keywords": [
+    {
+      "keyword": "Netflix おすすめ 映画 2024",
+      "category": "vod",
+      "priority": "high",
+      "promptTemplate": "comparison"
+    },
+    {
+      "keyword": "動画配信サービス 比較 2024",
+      "category": "vod",
+      "priority": "high"
+    },
+    {
+      "keyword": "Amazon Prime Video 映画 おすすめ",
+      "category": "vod",
+      "priority": "medium"
+    },
+    {
+      "keyword": "マッチングアプリ 安全 おすすめ",
+      "category": "matching",
+      "priority": "high"
+    },
+    {
+      "keyword": "ワイヤレスイヤホン コスパ おすすめ",
+      "category": "gadget",
+      "priority": "high",
+      "promptTemplate": "comparison"
+    },
+    {
+      "keyword": "キャンプ 料理 簡単 レシピ",
+      "category": "lifestyle",
+      "priority": "medium",
+      "promptTemplate": "howto"
+    },
+    {
+      "keyword": "Python 副業 案件 探し方",
+      "category": "programming",
+      "priority": "high"
+    }
+  ]
+}

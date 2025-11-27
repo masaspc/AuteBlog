@@ -1,0 +1,66 @@
+{
+  "categories": {
+    "vod": {
+      "name": "VOD・動画配信",
+      "wordpressCategoryId": 2,
+      "keywords": ["動画配信", "VOD", "Netflix", "Amazon Prime", "Hulu", "U-NEXT", "Disney+"],
+      "defaultPromptTemplate": "comparison",
+      "persona": "general"
+    },
+    "matching": {
+      "name": "マッチングアプリ",
+      "wordpressCategoryId": 3,
+      "keywords": ["マッチングアプリ", "恋活", "婚活", "出会い"],
+      "defaultPromptTemplate": "comparison",
+      "persona": "general"
+    },
+    "gadget": {
+      "name": "ガジェット・家電",
+      "wordpressCategoryId": 4,
+      "keywords": ["ガジェット", "家電", "スマホ", "PC", "イヤホン", "スマートウォッチ"],
+      "defaultPromptTemplate": "review",
+      "persona": "enthusiast"
+    },
+    "lifestyle": {
+      "name": "ライフスタイル",
+      "wordpressCategoryId": 5,
+      "keywords": ["キャンプ", "DIY", "料理", "趣味", "アウトドア"],
+      "defaultPromptTemplate": "howto",
+      "persona": "general"
+    },
+    "programming": {
+      "name": "プログラミング",
+      "wordpressCategoryId": 6,
+      "keywords": ["プログラミング", "Python", "JavaScript", "エンジニア", "IT資格"],
+      "defaultPromptTemplate": "howto",
+      "persona": "beginner"
+    },
+    "general": {
+      "name": "一般",
+      "wordpressCategoryId": 1,
+      "keywords": [],
+      "defaultPromptTemplate": "standard",
+      "persona": "general"
+    }
+  },
+  "categoryMapping": {
+    "動画配信サービス": "vod",
+    "Netflix": "vod",
+    "Amazon Prime Video": "vod",
+    "Hulu": "vod",
+    "U-NEXT": "vod",
+    "マッチングアプリ": "matching",
+    "Pairs": "matching",
+    "with": "matching",
+    "Omiai": "matching",
+    "iPhone": "gadget",
+    "Android": "gadget",
+    "ワイヤレスイヤホン": "gadget",
+    "キャンプ": "lifestyle",
+    "料理": "lifestyle",
+    "DIY": "lifestyle",
+    "Python": "programming",
+    "JavaScript": "programming",
+    "プログラミング学習": "programming"
+  }
+}
