@@ -7,10 +7,36 @@ import { settings, env } from './config';
 import { getNextKeyword, updateKeywordStatus, getTodayPostCount, addPostRecord, getKeywordStats, getApiStats } from './database';
 import { generateArticle, regenerateArticle } from './generator';
 import { validateArticle, autoFixContent, getCharacterCount } from './validator';
-import { publishArticle } from './publisher';
+import { publishArticle, type PublishImageOptions } from './publisher';
 import { notifyPostSuccess, notifyPostError, notifyDailyReport } from './notifier';
 import { logInfo, logError, logWarn, createTimer } from './logger';
 import type { PostStatus } from './types';
+import type { ImageProvider } from './imageGenerator';
+
+// 画像設定を取得
+function getImageOptions(): PublishImageOptions {
+  const imageSettings = (settings as Record<string, unknown>).images as {
+    enableAiImages?: boolean;
+    provider?: string;
+    insertContentImages?: boolean;
+    style?: string;
+  } | undefined;
+
+  if (!imageSettings) {
+    return { enableAiImages: false };
+  }
+
+  // 環境変数による上書きをサポート
+  const enableAiImages = process.env.ENABLE_AI_IMAGES === 'true' || imageSettings.enableAiImages;
+  const provider = (process.env.IMAGE_PROVIDER || imageSettings.provider || 'unsplash') as ImageProvider;
+
+  return {
+    enableAiImages,
+    imageProvider: provider,
+    insertContentImages: imageSettings.insertContentImages ?? true,
+    imageStyle: imageSettings.style,
+  };
+}
 
 // スケジュールされたジョブを保持
 const scheduledJobs: cron.ScheduledTask[] = [];
@@ -81,9 +107,11 @@ export async function processOneArticle(): Promise<{
       }
     }
 
-    // 5. WordPress投稿
+    // 5. WordPress投稿（AI画像生成オプション付き）
+    const imageOptions = getImageOptions();
     const publishResult = await publishArticle(article, {
       status: env.postStatus as PostStatus,
+      imageOptions,
     });
 
     if (!publishResult.success) {

@@ -5,6 +5,14 @@
 import type { GeneratedArticle, WpPostResponse, WpMediaResponse, PostStatus, UnsplashPhoto } from './types';
 import { env, settings, getWordPressCategoryId } from './config';
 import { logInfo, logError, logDebug, createTimer } from './logger';
+import {
+  generateArticleImages,
+  uploadImageToWordPress as uploadAiImageToWordPress,
+  insertImagesIntoContent,
+  extractH2Headings,
+  type ImageProvider,
+  type GeneratedImage,
+} from './imageGenerator';
 
 // Basic認証ヘッダーを生成
 function getAuthHeader(): string {
@@ -173,12 +181,21 @@ async function uploadImageToWordPress(
   }
 }
 
+// 画像生成オプション
+export interface PublishImageOptions {
+  enableAiImages?: boolean;
+  imageProvider?: ImageProvider;
+  imageStyle?: string;
+  insertContentImages?: boolean;
+}
+
 // 記事を投稿
 export async function publishArticle(
   article: GeneratedArticle,
   options: {
     status?: PostStatus;
     scheduleDate?: Date;
+    imageOptions?: PublishImageOptions;
   } = {}
 ): Promise<{
   success: boolean;
@@ -186,15 +203,18 @@ export async function publishArticle(
   postUrl?: string;
   slug: string;
   featuredImageId?: number;
+  contentImageIds?: number[];
   error?: string;
 }> {
   const timer = createTimer('WordPress投稿');
   const status = options.status || env.postStatus || 'draft';
+  const imageOptions = options.imageOptions || {};
 
   logInfo('WordPress投稿を開始します', {
     title: article.title,
     status,
     category: article.category,
+    enableAiImages: imageOptions.enableAiImages,
   });
 
   try {
@@ -207,9 +227,57 @@ export async function publishArticle(
     // カテゴリIDを取得
     const categoryId = getWordPressCategoryId(article.category);
 
-    // アイキャッチ画像を設定
+    // 画像処理
     let featuredImageId: number | undefined;
-    if (settings.wordpress.enableFeaturedImage) {
+    let contentImageIds: number[] = [];
+    let finalContent = article.content;
+
+    if (imageOptions.enableAiImages) {
+      // AI画像生成を使用
+      logInfo('AI画像生成を使用します', { provider: imageOptions.imageProvider });
+
+      const headings = extractH2Headings(article.content);
+      const imageSet = await generateArticleImages(
+        article.keyword,
+        headings,
+        {
+          provider: imageOptions.imageProvider,
+          style: imageOptions.imageStyle,
+        }
+      );
+
+      // アイキャッチ画像をアップロード
+      if (imageSet.featuredImage) {
+        const authHeader = getAuthHeader();
+        featuredImageId = await uploadAiImageToWordPress(
+          imageSet.featuredImage,
+          env.wpUrl,
+          authHeader
+        ) || undefined;
+      }
+
+      // コンテンツ内画像をアップロード・挿入
+      if (imageOptions.insertContentImages && imageSet.contentImages.length > 0) {
+        const authHeader = getAuthHeader();
+
+        for (const image of imageSet.contentImages) {
+          const mediaId = await uploadAiImageToWordPress(image, env.wpUrl, authHeader);
+          if (mediaId) {
+            contentImageIds.push(mediaId);
+          }
+        }
+
+        // コンテンツに画像を挿入
+        if (contentImageIds.length > 0) {
+          finalContent = insertImagesIntoContent(
+            article.content,
+            imageSet.contentImages,
+            contentImageIds
+          );
+        }
+      }
+    } else if (settings.wordpress.enableFeaturedImage) {
+      // 従来のUnsplash画像を使用
       const unsplashPhoto = await fetchUnsplashImage(article.keyword);
       if (unsplashPhoto) {
         const filename = `${slug}-${Date.now()}.jpg`;
@@ -225,7 +293,7 @@ export async function publishArticle(
     // 投稿データを構築
     const postData: Record<string, unknown> = {
       title: article.title,
-      content: article.content,
+      content: finalContent,
       excerpt: article.metaDescription,
       status,
       slug,
@@ -257,6 +325,8 @@ export async function publishArticle(
       postId: response.id,
       postUrl: response.link,
       slug: response.slug,
+      featuredImageId,
+      contentImagesCount: contentImageIds.length,
     });
 
     return {
@@ -265,6 +335,7 @@ export async function publishArticle(
       postUrl: response.link,
       slug: response.slug,
       featuredImageId,
+      contentImageIds,
     };
   } catch (error) {
     const errorMessage = (error as Error).message;

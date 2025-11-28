@@ -12,6 +12,14 @@
     "defaultCategory": 1,
     "enableFeaturedImage": true
   },
+  "images": {
+    "enableAiImages": false,
+    "provider": "unsplash",
+    "imagesPerArticle": 3,
+    "insertContentImages": true,
+    "style": "modern, professional, clean design",
+    "quality": "standard"
+  },
   "article": {
     "minCharacters": 2000,
     "targetCharacters": {
